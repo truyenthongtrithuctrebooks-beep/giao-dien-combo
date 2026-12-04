@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combo Lập trình – Xem trước giao diện mới</title>
+<!-- Bản xem trước tĩnh: dùng CSS thật của trithuctrebooks.vn, chỉ thay phần danh sách sách trong combo và box giá. -->
+<base href="https://trithuctrebooks.vn/">
+<link rel="icon" href="https://trithuctrebooks.vn/favicon.png">
+<link rel="stylesheet" href="https://trithuctrebooks.vn/assets/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://trithuctrebooks.vn/assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="https://trithuctrebooks.vn/assets/css/jquery.dropdown.min.css">
+<link rel="stylesheet" href="https://trithuctrebooks.vn/assets/css/carousel/owl.carousel.min.css">
+<link rel="stylesheet" href="https://trithuctrebooks.vn/assets/css/carousel/owl.theme.default.min.css">
+<link rel="stylesheet" href="https://trithuctrebooks.vn/assets/css/main.min.css">
+<link rel="stylesheet" href="https://trithuctrebooks.vn/assets/css/responsive.min.css">
+<link rel="stylesheet" href="https://trithuctrebooks.vn/assets/css/custom.css">
+<link rel="stylesheet" href="https://trithuctrebooks.vn/assets/css/site.min.css">
+<style>
+.wrapper{display:flex;flex-direction:column;min-height:100vh}.wrapper>.footer{margin-top:auto}
+/* Bản xem trước: carousel ảnh + phóng to ảnh (mô phỏng hành vi trên web thật) */
+.ttb-preview-carousel .owl-stage{display:flex;width:100%;transition:transform .35s ease}
+.ttb-preview-carousel .owl-item{flex:0 0 100%;width:100%;float:none}
+.ttb-preview-carousel .BookDetailSection-preview-carousel-item{cursor:zoom-in}
+.BookDetailSection-preview-list-item,.BookDetailSection-preview-list-arrow{cursor:pointer}
+.pv-lightbox{position:fixed;inset:0;z-index:20000;background:rgba(10,10,16,.88);display:none;align-items:center;justify-content:center}
+.pv-lightbox.open{display:flex}
+.pv-lightbox img{max-width:min(92vw,1100px);max-height:86vh;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#fff}
+.pv-lightbox button{position:absolute;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.pv-lightbox button:hover{background:rgba(255,255,255,.28)}
+.pv-lightbox button:disabled{opacity:.3;cursor:default}
+.pv-lb-close{top:20px;right:20px}.pv-lb-prev{left:24px;top:50%;transform:translateY(-50%)}.pv-lb-next{right:24px;top:50%;transform:translateY(-50%)}
+.pv-lb-count{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px;opacity:.85}
+</style>
+
+<!-- ===== CODE GIAO DIỆN MỚI: giống hệt phần <style> trong combo-sach-giao-dien-moi.html ===== -->
+<style>
+  .combo-detail .BookDetailSection-table.ttb-hidden { display: none !important; }
+  .combo-detail .SeeMore.ttb-open { max-height: none !important; overflow: visible; }
+  .combo-detail .SeeMore.ttb-open .SeeMore-btn { display: none !important; }
+
+  .ttb-combo { font-family: "Be Vietnam Pro", sans-serif; margin: 4px 0 8px; }
+  .ttb-combo__head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 12px; margin-bottom: 12px;
+  }
+  .ttb-combo__title { font-size: 15px; font-weight: 600; color: #02010E; margin: 0; }
+  .ttb-combo__count { font-size: 13px; color: #6B6B6B; white-space: nowrap; }
+
+  .ttb-combo__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+  .ttb-book {
+    display: flex; align-items: center; gap: 14px;
+    box-sizing: border-box; height: 110px;
+    padding: 10px 14px 10px 10px;
+    background: #fff; border: 1px solid #ECECEC; border-radius: 12px;
+    text-decoration: none !important; color: inherit;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .ttb-book:hover {
+    border-color: #AA8B47;
+    box-shadow: 0 6px 18px rgba(170, 139, 71, .15);
+    transform: translateY(-1px);
+  }
+
+  .ttb-book__no {
+    flex: 0 0 22px; height: 22px; border-radius: 50%;
+    background: #F6F1E6; color: #8A6F33;
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .ttb-book__cover {
+    flex: 0 0 56px; width: 56px; height: 80px;
+    border-radius: 3px 6px 6px 3px; overflow: hidden;
+    background: #F2F2F2;
+    box-shadow: 0 2px 6px rgba(0,0,0,.18), inset 3px 0 0 rgba(0,0,0,.06);
+  }
+  .ttb-book__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .ttb-book__body { flex: 1 1 auto; min-width: 0; }
+  .ttb-book__name {
+    font-size: 14px; font-weight: 600; line-height: 1.4; color: #02010E;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    transition: color .2s;
+  }
+  .ttb-book:hover .ttb-book__name { color: #8A6F33; }
+  .ttb-book__meta {
+    display: block; margin-top: 4px; font-size: 12px; color: #6B6B6B;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ttb-book__tag {
+    display: inline-block; margin-top: 6px; padding: 2px 8px;
+    font-size: 11px; font-weight: 500; color: #5C5C5C;
+    background: #F4F4F4; border-radius: 999px;
+  }
+
+  .ttb-book__price { flex: 0 0 auto; text-align: right; }
+  .ttb-book__price-label { display: block; font-size: 11px; color: #757575; }
+  .ttb-book__price-value { display: block; font-size: 15px; font-weight: 700; color: #8A6F33; white-space: nowrap; }
+
+  .ttb-book__arrow { flex: 0 0 auto; color: #C9C9C9; transition: color .2s, transform .2s; }
+  .ttb-book:hover .ttb-book__arrow { color: #AA8B47; transform: translateX(2px); }
+
+  /* Combo từ 4 cuốn: hiện 2 cuốn một lần, cuộn dọc để xem tiếp */
+  .ttb-combo--scroll .ttb-combo__list {
+    max-height: calc(110px * 2 + 10px); overflow-y: auto; overscroll-behavior: contain;
+    scroll-snap-type: y mandatory; padding-right: 6px;
+    scrollbar-width: thin; scrollbar-color: #CDBB92 #F4F1EA;
+  }
+  .ttb-combo--scroll .ttb-combo__list > li { scroll-snap-align: start; }
+  .ttb-combo--scroll .ttb-combo__list::-webkit-scrollbar { width: 6px; }
+  .ttb-combo--scroll .ttb-combo__list::-webkit-scrollbar-track { background: #F4F1EA; border-radius: 6px; }
+  .ttb-combo--scroll .ttb-combo__list::-webkit-scrollbar-thumb { background: #CDBB92; border-radius: 6px; }
+  .ttb-combo--scroll .ttb-book:hover { transform: none; }
+  .ttb-combo__hint {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    margin-top: 8px; font-size: 12px; color: #6B6B6B;
+  }
+
+  .ttb-skel {
+    background: linear-gradient(90deg, #F0F0F0 25%, #F8F8F8 50%, #F0F0F0 75%);
+    background-size: 200% 100%; animation: ttb-shimmer 1.2s infinite; border-radius: 4px;
+  }
+  .ttb-book__price-value.ttb-skel { width: 72px; height: 18px; }
+  .ttb-book__meta.ttb-skel { width: 90px; height: 12px; }
+  @keyframes ttb-shimmer { to { background-position: -200% 0; } }
+
+  /* Box giá: bỏ thanh "Chọn sản phẩm"; giá và nút Mua ngay to, cân đối trên máy tính */
+  .combo-detail .BookDetailSection-info-header { display: none !important; }
+  @media (min-width: 992px) {
+    .combo-detail .BookDetailSection-info { border-radius: 8px; overflow: hidden; }
+    .combo-detail .BookDetailSection-info-body { padding: 28px 32px 32px; }
+    .combo-detail .BookDetailSection-info-price {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px;
+    }
+    .combo-detail .BookDetailSection-info-price-text {
+      margin: 0 !important; font-size: 15px; align-items: baseline !important; flex-wrap: wrap; gap: 4px 16px;
+    }
+    .combo-detail .BookDetailSection-info-price-text strong {
+      margin: 0 !important; font-size: 30px; line-height: 1.2; white-space: nowrap;
+    }
+    .combo-detail .BookDetailSection-info-price-text strike {
+      padding-left: 0 !important; font-size: 17px !important; white-space: nowrap;
+    }
+    .combo-detail .BookDetailSection-info-price-btn { flex: 1 0 240px; }
+    .combo-detail .BookDetailSection-info-price-btn .btn {
+      flex: 1 1 100%; max-width: 100%; width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; font-weight: 600; border-radius: 8px; box-shadow: 0 4px 12px rgba(245, 143, 13, .3);
+    }
+  }
+  @media (max-width: 991px) {
+    .combo-detail .BookDetailSection-info-body { padding: 18px 20px 22px; }
+    .combo-detail .BookDetailSection-info-price-text {
+      flex-wrap: wrap; align-items: baseline !important; gap: 4px 12px; margin-bottom: 14px !important;
+    }
+    .combo-detail .BookDetailSection-info-price-text strong { margin-left: 0 !important; font-size: 22px; white-space: nowrap; }
+    .combo-detail .BookDetailSection-info-price-text strike { padding-left: 0 !important; font-size: 14px !important; white-space: nowrap; }
+    .combo-detail .BookDetailSection-info-price-btn .btn {
+      flex: 1 1 100%; max-width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 500;
+    }
+  }
+
+  /* Ảnh combo trên điện thoại/máy tính bảng: to hơn, khung vuông cố định (không chừa khoảng trắng) */
+  @media (max-width: 991px) {
+    .combo-detail .BookDetailSection-preview-carousel-item {
+      height: auto !important; aspect-ratio: 1 / 1; max-height: 70vh; padding: 0;
+    }
+    .combo-detail .BookDetailSection-preview-carousel-item img {
+      position: absolute !important; inset: 0 4%; width: 92% !important; height: 100% !important;
+      max-width: none; object-fit: contain; margin: 0;
+    }
+  }
+
+  @media (max-width: 575px) {
+    .combo-detail .BookDetailSection-info-body { padding: 16px 16px 18px; }
+    .combo-detail .BookDetailSection-info-price-text { font-size: 13px; gap: 4px 8px; }
+    .combo-detail .BookDetailSection-info-price-text strong { font-size: 20px; }
+    .combo-detail .BookDetailSection-info-price-text strike { font-size: 13px !important; }
+    .ttb-book { gap: 10px; padding: 8px 10px 8px 8px; height: 104px; }
+    .ttb-combo--scroll .ttb-combo__list { max-height: calc(104px * 2 + 10px); }
+    .ttb-book__no, .ttb-book__arrow { display: none; }
+    .ttb-book__cover { flex-basis: 48px; width: 48px; height: 68px; }
+    .ttb-book__name { font-size: 13px; }
+    .ttb-book__price-value { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+<div class="section_header"><div class="container"><div class="header_wrap d-flex align-items-center"><div class="header_logo"><h1><a href="/"><img src="//images.trithuctrebooks.vn/Avatar/image-20261003095851027.svg" alt="Công ty TNHH Sách và Truyền thông Việt Nam"></a></h1></div><div class="header_info d-flex align-items-center"><div class="header_hotline hotline1 d-flex align-items-center blue"><div class="hotline_icon"><i class="fal fa-phone-plus fa-xl"></i></div><div class="hotline_info"><p>Hotline:</p><a href="tel:0978252923">097 825 2923</a></div></div><div class="header_button d-flex cart align-items-center"><a href="/checkout/cart"><div class="button_notification cart-number">0</div><i class="fas fa-cart-plus fa-lg mr-1"></i><span>Giỏ sách</span></a></div><div class="line"></div><div class="header_button d-flex account align-items-center"><a class="my-account" href="/customer/login"><i class="fa fa-user-circle fa-lg mr-1"></i><span>Đăng nhập</span></a></div></div></div></div></div>
+<div class="menu_component"><div class="container"><div class="menu_component_wrap d-flex align-items-center"><div class="menu_category d-flex align-items-center"><div class="category_btn d-flex align-items-center w-100"><i class="fas fa-bars"></i>DANH MỤC SÁCH</div><ul class="dropdown-menu" role="menu"><li data-submenu-id="sach-moi-2"><a class="d-flex align-items-center category_link" href="/sach-moi-c2" title="Sách Mới"><div class="category_icon"><i class="fas fa-books"></i></div>Sách Mới </a></li><li data-submenu-id="combo-uu-dai-3"><a class="d-flex align-items-center category_link" href="/combo-uu-dai-c3" title="Combo Ưu đãi"><div class="category_icon"><i class="fas fa-books"></i></div>Combo Ưu đãi </a></li><li data-submenu-id="sach-tre-4"><a class="d-flex align-items-center category_link" href="/sach-tre-c4" title="Sách trẻ"><div class="category_icon"><i class="fas fa-books"></i></div>Sách trẻ<div class="category_arrow"><i class="fal fa-chevron-right fa-xs"></i></div></a><div class="popover" id="sach-tre-4" style="height:100% !important"><div class="d-flex flex-wrap"><div class="col-lg-4"><div class="submenu_item"><a href="/van-hoc-tre-c25" class="title">Văn học trẻ</a></div></div><div class="col-lg-4"><div class="submenu_item"><a href="/trinh-tham-linh-di-c26" class="title">Trinh thám - Linh dị</a></div></div><div class="col-lg-4"><div class="submenu_item"><a href="/than-thoai-co-tich-c27" class="title">Thần thoại - Cổ tích</a></div></div><div class="col-lg-4"><div class="submenu_item"><a href="/mot-dong-lich-su-van-cau-chuyen-doi-c30" class="title">Một dòng lịch sử - Vạn câu chuyện đời</a></div></div><div class="col-lg-4"><div class="submenu_item"><a href="/giao-duc-c32" class="title">Giáo dục</a></div></div><div class="col-lg-4"><div class="submenu_item"><a href="/khac-c34" class="title">Khác</a></div></div></div></div></li><li data-submenu-id="hieu-nganh-gioi-nghe-5"><a class="d-flex align-items-center category_link" href="/hieu-nganh-gioi-nghe-c5" title="Hiểu ngành giỏi nghề"><div class="category_icon"><i class="fas fa-books"></i></div>Hiểu ngành giỏi nghề<div class="category_arrow"><i class="fal fa-chevron-right fa-xs"></i></div></a><div class="popover" id="hieu-nganh-gioi-nghe-5" style="height:100% !important"><div class="d-flex flex-wrap"><div class="col-lg-4"><div class="submenu_item"><a href="/tam-ly-hoc-c29" class="title">Tâm lý học</a></div></div><div class="col-lg-4"><div class="submenu_item"><a href="/ky-nang-c28" class="title">Kỹ năng</a></div></div></div></div></li><li data-submenu-id="ha-noi-pho-va-nguoi-6"><a class="d-flex align-items-center category_link" href="/ha-noi-pho-va-nguoi-c6" title="Hà Nội Phố và Người"><div class="category_icon"><i class="fas fa-books"></i></div>Hà Nội Phố và Người </a></li><li data-submenu-id="van-su-tinh-hoa-31"><a class="d-flex align-items-center category_link" href="/van-su-tinh-hoa-c31" title="Văn sử tinh hoa"><div class="category_icon"><i class="fas fa-books"></i></div>Văn sử tinh hoa </a></li><li data-submenu-id="sach-dich-vu-xuat-ban-33"><a class="d-flex align-items-center category_link" href="/sach-dich-vu-xuat-ban-c33" title="Sách Dịch vụ xuất bản"><div class="category_icon"><i class="fas fa-books"></i></div>Sách Dịch vụ xuất bản </a></li><a class="category_show_all d-flex align-items-center justify-content-center" href="/tat-ca-danh-muc"><i class="fas fa-bars"></i>Tất cả danh mục </a></ul></div><form class="menu_search d-flex align-items-center menu_search" onsubmit="return false"><input class="search_input" name="keyword" placeholder="Tìm sách, tác giả, sản phẩm mong muốn..."><button class="search_submit" type="button"><span>Tìm kiếm</span><div class="button_icon"><i class="far fa-search fa-lg"></i></div></button></form><ul class="main-menu d-flex float-right"><li><a href="/ve-chung-toi-n219.html">Về chúng tôi</a></li><li><a href="/tin-tuc">Tin tức - Sự kiện</a></li><li><a href="/lien-he-n222.html">Liên hệ</a></li><li><a href="/">Gói hội viên</a></li></ul></div></div></div>
+
+<div class="section_header-mobile"><div class="container"><div class="header_wrap d-flex align-items-center"><div class="header_logo"><a href="/"><img src="//images.trithuctrebooks.vn/Avatar/image-20261003095851027.svg" alt="Công ty TNHH Sách và Truyền thông Việt Nam"></a></div><div class="header_info d-flex align-items-center"><div class="header_button d-flex align-items-center cart"><a href="/checkout/cart"><div class="button_notification cart-number">0</div><i class="fas fa-cart-plus"></i></a></div><div class="header_button d-flex align-items-center account"><a href="/customer/login"><i class="fa fa-user-circle fa-lg"></i></a></div><div class="header_button d-flex align-items-center menu"><i class="fas fa-bars"></i></div></div></div></div></div>
+<div class="menu_component-mobile"><div class="menu_component-overlay"></div><div class="container"><div class="menu_component_wrap"><form class="menu_search d-flex align-items-center menu_search" onsubmit="return false"><button class="search_submit" type="button"><i class="far fa-search"></i></button><input class="search_input" name="keyword" placeholder="Tìm sách, tác giả, sản phẩm mong muốn ..."></form></div></div></div>
+<div class="menu_list-mobile"><div class="menu_list_overlay"></div><ul class="menu_list_wrap"><li data-submenu-id="sach-moi-2"><div class="d-flex align-items-center category_link" title="Sách Mới"><a href="/sach-moi-c2" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fas fa-books"></i></div>Sách Mới </a></div></li><li data-submenu-id="combo-uu-dai-3"><div class="d-flex align-items-center category_link" title="Combo Ưu đãi"><a href="/combo-uu-dai-c3" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fas fa-books"></i></div>Combo Ưu đãi </a></div></li><li data-submenu-id="sach-tre-4"><div class="d-flex align-items-center category_link" title="Sách trẻ"><a href="/sach-tre-c4" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fas fa-books"></i></div>Sách trẻ </a><div class="category_arrow"><i class="fal fa-chevron-right fa-xs"></i></div></div><ul class="popover_submenu" style="display:none"><li class="submenu"><div class="d-flex align-items-center category_link"><a href="/van-hoc-tre-c25" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fal fa-dot-circle fa-2xs"></i></div>Văn học trẻ </a></div></li><li class="submenu"><div class="d-flex align-items-center category_link"><a href="/trinh-tham-linh-di-c26" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fal fa-dot-circle fa-2xs"></i></div>Trinh thám - Linh dị </a></div></li><li class="submenu"><div class="d-flex align-items-center category_link"><a href="/than-thoai-co-tich-c27" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fal fa-dot-circle fa-2xs"></i></div>Thần thoại - Cổ tích </a></div></li><li class="submenu"><div class="d-flex align-items-center category_link"><a href="/mot-dong-lich-su-van-cau-chuyen-doi-c30" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fal fa-dot-circle fa-2xs"></i></div>Một dòng lịch sử - Vạn câu chuyện đời </a></div></li><li class="submenu"><div class="d-flex align-items-center category_link"><a href="/giao-duc-c32" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fal fa-dot-circle fa-2xs"></i></div>Giáo dục </a></div></li><li class="submenu"><div class="d-flex align-items-center category_link"><a href="/khac-c34" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fal fa-dot-circle fa-2xs"></i></div>Khác </a></div></li></ul></li><li data-submenu-id="hieu-nganh-gioi-nghe-5"><div class="d-flex align-items-center category_link" title="Hiểu ngành giỏi nghề"><a href="/hieu-nganh-gioi-nghe-c5" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fas fa-books"></i></div>Hiểu ngành giỏi nghề </a><div class="category_arrow"><i class="fal fa-chevron-right fa-xs"></i></div></div><ul class="popover_submenu" style="display:none"><li class="submenu"><div class="d-flex align-items-center category_link"><a href="/tam-ly-hoc-c29" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fal fa-dot-circle fa-2xs"></i></div>Tâm lý học </a></div></li><li class="submenu"><div class="d-flex align-items-center category_link"><a href="/ky-nang-c28" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fal fa-dot-circle fa-2xs"></i></div>Kỹ năng </a></div></li></ul></li><li data-submenu-id="ha-noi-pho-va-nguoi-6"><div class="d-flex align-items-center category_link" title="Hà Nội Phố và Người"><a href="/ha-noi-pho-va-nguoi-c6" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fas fa-books"></i></div>Hà Nội Phố và Người </a></div></li><li data-submenu-id="van-su-tinh-hoa-31"><div class="d-flex align-items-center category_link" title="Văn sử tinh hoa"><a href="/van-su-tinh-hoa-c31" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fas fa-books"></i></div>Văn sử tinh hoa </a></div></li><li data-submenu-id="sach-dich-vu-xuat-ban-33"><div class="d-flex align-items-center category_link" title="Sách Dịch vụ xuất bản"><a href="/sach-dich-vu-xuat-ban-c33" style="display:flex;color:#4f4f4f"><div class="category_icon"><i class="fas fa-books"></i></div>Sách Dịch vụ xuất bản </a></div></li><li><a class="d-flex align-items-center category_link" href="/tat-ca-danh-muc" title="Xem tất cả danh mục"><i class="fas fa-bars" style="margin-right:5px"></i> Xem tất cả danh mục </a></li></ul></div>
+<section class="detail section-chi-tiet-sach combo-detail">
+<nav class="container" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/" title="Trang chủ"><span><i class="far fa-home-alt"></i></span></a></li><li class="breadcrumb-item active"><span>Combo Lập trình</span></li></ol></nav>
+<div class="container">
+<div class="BookDetailSection d-flex flex-wrap justify-content-between">
+  <div class="BookDetailSection-col"><div class="BookDetailSection-preview d-flex align-items-start">
+    <div class="BookDetailSection-preview-list"><div class="BookDetailSection-preview-list-arrow prev"><i class="fal fa-chevron-up text-secondary"></i></div><div class="BookDetailSection-preview-list-group"><div class="BookDetailSection-preview-list-item active"><img src="//images.trithuctrebooks.vn/Picture/2026/11/26/image-20261126101914746-9cb407.jpg" alt="Combo Lập trình"></div><div class="BookDetailSection-preview-list-item"><img src="//images.trithuctrebooks.vn/Picture/2026/11/16/image-20261116184630861-126f95.jpg" alt="Lập trình AI cho người mới bắt đầu"></div><div class="BookDetailSection-preview-list-item"><img src="//images.trithuctrebooks.vn/Picture/2026/11/17/image-20261117171518257-d75346.png" alt="CLEAN CODE - Mã Sạch Và Con Đường Trở Thành Lập Trình Viên Giỏi"></div><div class="BookDetailSection-preview-list-item"><img src="//images.trithuctrebooks.vn/Picture/2026/12/3/image-20261203143459803-08b5e8.webp" alt="Những nguyên tắc sống còn trong lập trình: Để viết mã gọn gàng và dễ nâng cấp bảo trì"></div><div class="BookDetailSection-preview-list-item"><img src="//images.trithuctrebooks.vn/Picture/2026/11/17/image-20261117161231069-29f751.png" alt="Làm chủ các mẫu thiết kế kinh điển trong lập trình"></div></div><div class="BookDetailSection-preview-list-arrow next"><i class="fal fa-chevron-down text-secondary"></i></div></div>
+    <div class="BookDetailSection-preview-carousel-wrapper"><div class="BookDetailSection-preview-carousel"><div class="owl-carousel owl-loaded ttb-preview-carousel" id="BookDetailSection-carousel"><div class="owl-stage-outer"><div class="owl-stage"><div class="owl-item active"><div class="item"><div class="BookDetailSection-preview-carousel-item"><img src="//images.trithuctrebooks.vn/Picture/2026/11/26/image-20261126101914746-9cb407.jpg" alt="Combo Lập trình"></div></div></div><div class="owl-item"><div class="item"><div class="BookDetailSection-preview-carousel-item"><img src="//images.trithuctrebooks.vn/Picture/2026/11/16/image-20261116184630861-126f95.jpg" alt="Lập trình AI cho người mới bắt đầu"></div></div></div><div class="owl-item"><div class="item"><div class="BookDetailSection-preview-carousel-item"><img src="//images.trithuctrebooks.vn/Picture/2026/11/17/image-20261117171518257-d75346.png" alt="CLEAN CODE - Mã Sạch Và Con Đường Trở Thành Lập Trình Viên Giỏi"></div></div></div><div class="owl-item"><div class="item"><div class="BookDetailSection-preview-carousel-item"><img src="//images.trithuctrebooks.vn/Picture/2026/12/3/image-20261203143459803-08b5e8.webp" alt="Những nguyên tắc sống còn trong lập trình: Để viết mã gọn gàng và dễ nâng cấp bảo trì"></div></div></div><div class="owl-item"><div class="item"><div class="BookDetailSection-preview-carousel-item"><img src="//images.trithuctrebooks.vn/Picture/2026/11/17/image-20261117161231069-29f751.png" alt="Làm chủ các mẫu thiết kế kinh điển trong lập trình"></div></div></div></div></div><div class="owl-nav"><button type="button" class="owl-prev disabled"><img src="/content/assets/icons/icon-angle-left-gray-light.svg" alt=""></button><button type="button" class="owl-next"><img src="/content/assets/icons/icon-angle-right-gray-light.svg" alt=""></button></div></div></div></div>
+  </div></div>
+  <div class="BookDetailSection-col">
+    <div class="BookDetailSection-title">Combo Lập trình</div>
+    <div class="BookDetailSection-values d-flex flex-wrap align-items-center"><div class="BookDetailSection-values-item d-flex align-items-center"><div class="BookDetailSection-values-item-number">4.5</div><div class="BookDetailSection-values-item-label d-flex align-items-center"><img src="/assets/icons/icon-star-yellow.svg" alt=""><img src="/assets/icons/icon-star-yellow.svg" alt=""><img src="/assets/icons/icon-star-yellow.svg" alt=""><img src="/assets/icons/icon-star-yellow.svg" alt=""><img src="/assets/icons/icon-star-yellow.svg" alt=""></div></div><div class="BookDetailSection-values-item d-flex align-items-center"><div class="BookDetailSection-values-item-number">56</div><div class="BookDetailSection-values-item-label">Lượt xem</div></div></div>
+
+    <!-- ===== PHẦN MỚI: danh sách sách trong combo (code tự tạo từ bảng cũ) ===== -->
+    <div class="SeeMore ttb-open" style="margin-bottom:24px">
+      <div class="ttb-combo ttb-combo--scroll"><div class="ttb-combo__head"><p class="ttb-combo__title">Sách trong combo</p><span class="ttb-combo__count">4 cuốn</span></div><ul class="ttb-combo__list">
+<li><a class="ttb-book" href="/lap-trinh-ai-cho-nguoi-moi-bat-dau-b245.html" title="Lập trình AI cho người mới bắt đầu"><span class="ttb-book__no">1</span><span class="ttb-book__cover"><img src="//images.trithuctrebooks.vn/Picture/2026/11/16/image-20261116184630861-126f95.jpg" alt=""></span><span class="ttb-book__body"><span class="ttb-book__name">Lập trình AI cho người mới bắt đầu</span><span class="ttb-book__meta">TS. Lương Anh Vũ, Tạ Văn Dũng</span><span class="ttb-book__tag">Sách giấy</span></span><span class="ttb-book__price"><span class="ttb-book__price-label">Giá bìa</span><span class="ttb-book__price-value">250.000₫</span></span><span class="ttb-book__arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+<li><a class="ttb-book" href="/clean-code-ma-sach-va-con-duong-tro-thanh-lap-trinh-vien-gioi-b153.html" title="CLEAN CODE - Mã Sạch Và Con Đường Trở Thành Lập Trình Viên Giỏi"><span class="ttb-book__no">2</span><span class="ttb-book__cover"><img src="//images.trithuctrebooks.vn/Picture/2026/11/17/image-20261117171518257-d75346.png" alt=""></span><span class="ttb-book__body"><span class="ttb-book__name">CLEAN CODE - Mã Sạch Và Con Đường Trở Thành Lập Trình Viên Giỏi</span><span class="ttb-book__meta">Robert Cecil Martin</span><span class="ttb-book__tag">Sách giấy</span></span><span class="ttb-book__price"><span class="ttb-book__price-label">Giá bìa</span><span class="ttb-book__price-value">386.000₫</span></span><span class="ttb-book__arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+<li><a class="ttb-book" href="/nhung-nguyen-tac-song-con-trong-lap-trinh-de-viet-ma-gon-gang-va-de-nang-cap-bao-tri-b202.html" title="Những nguyên tắc sống còn trong lập trình: Để viết mã gọn gàng và dễ nâng cấp bảo trì"><span class="ttb-book__no">3</span><span class="ttb-book__cover"><img src="//images.trithuctrebooks.vn/Picture/2026/12/3/image-20261203143459803-08b5e8.webp" alt=""></span><span class="ttb-book__body"><span class="ttb-book__name">Những nguyên tắc sống còn trong lập trình: Để viết mã gọn gàng và dễ nâng cấp bảo trì</span><span class="ttb-book__meta">Tạ Văn Dũng</span><span class="ttb-book__tag">Sách giấy</span></span><span class="ttb-book__price"><span class="ttb-book__price-label">Giá bìa</span><span class="ttb-book__price-value">250.000₫</span></span><span class="ttb-book__arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+<li><a class="ttb-book" href="/lam-chu-cac-mau-thiet-ke-kinh-dien-trong-lap-trinh-b155.html" title="Làm chủ các mẫu thiết kế kinh điển trong lập trình"><span class="ttb-book__no">4</span><span class="ttb-book__cover"><img src="//images.trithuctrebooks.vn/Picture/2026/11/17/image-20261117161231069-29f751.png" alt=""></span><span class="ttb-book__body"><span class="ttb-book__name">Làm chủ các mẫu thiết kế kinh điển trong lập trình</span><span class="ttb-book__meta">Tạ Văn Dũng</span><span class="ttb-book__tag">Sách giấy</span></span><span class="ttb-book__price"><span class="ttb-book__price-label">Giá bìa</span><span class="ttb-book__price-value">299.000₫</span></span><span class="ttb-book__arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+      </ul><div class="ttb-combo__hint">Cuộn xuống để xem thêm 2 cuốn <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></div>
+      <div class="SeeMore-btn d-flex align-items-center justify-content-center"><span>Xem đầy đủ</span></div>
+    </div>
+
+    <div class="BookDetailSection-info">
+      <div class="BookDetailSection-info-header d-flex"><div class="BookDetailSection-info-header-item">Chọn sản phẩm</div></div>
+      <div class="BookDetailSection-info-body"><div class="BookDetailSection-info-price"><div class="BookDetailSection-info-price-text d-flex align-items-center">Thành tiền <strong>738.400 đ</strong><strike style="color:#808080;padding-left:10px;font-size:16px;font-family:Inter,sans-serif">1.185.000 đ</strike></div><div class="BookDetailSection-info-price-btn d-flex justify-content-between"><a class="btn btn-danger" href="/checkout/payment-combo/22"><svg class="mr-2" width="17" height="16" viewBox="0 0 17 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.03516 1C4.16953 1 1.03516 4.13438 1.03516 8C1.03516 11.8656 4.16953 15 8.03516 15C11.9008 15 15.0352 11.8656 15.0352 8C15.0352 4.13438 11.9008 1 8.03516 1ZM8.03516 13.8125C4.82578 13.8125 2.22266 11.2094 2.22266 8C2.22266 4.79063 4.82578 2.1875 8.03516 2.1875C11.2445 2.1875 13.8477 4.79063 13.8477 8C13.8477 11.2094 11.2445 13.8125 8.03516 13.8125ZM8.78047 7.6375L8.38359 7.54531V5.44688C8.97734 5.52813 9.34453 5.9 9.40703 6.35625C9.41484 6.41875 9.46797 6.46406 9.53047 6.46406H10.232C10.3055 6.46406 10.3633 6.4 10.357 6.32656C10.2617 5.35313 9.46016 4.72813 8.38984 4.62031V4.10938C8.38984 4.04063 8.33359 3.98438 8.26484 3.98438H7.82578C7.75703 3.98438 7.70078 4.04063 7.70078 4.10938V4.625C6.59453 4.73281 5.72891 5.34375 5.72891 6.48438C5.72891 7.54063 6.50703 8.05 7.32422 8.24531L7.71016 8.34375V10.5734C7.01953 10.4812 6.63203 10.1125 6.55234 9.61563C6.54297 9.55625 6.48984 9.5125 6.42891 9.5125H5.70703C5.63359 9.5125 5.57578 9.575 5.58203 9.64844C5.65234 10.5078 6.30391 11.2984 7.69453 11.4V11.8906C7.69453 11.9594 7.75078 12.0156 7.81953 12.0156H8.26328C8.33203 12.0156 8.38828 11.9594 8.38828 11.8891L8.38516 11.3938C9.60859 11.2859 10.4836 10.6313 10.4836 9.45625C10.482 8.37188 9.79297 7.8875 8.78047 7.6375ZM7.70859 7.38438C7.62109 7.35938 7.54766 7.33594 7.47422 7.30625C6.94609 7.11562 6.70078 6.80781 6.70078 6.41094C6.70078 5.84375 7.13047 5.52031 7.70859 5.44688V7.38438ZM8.38359 10.5781V8.48906C8.43203 8.50312 8.47578 8.51406 8.52109 8.52344C9.26016 8.74844 9.50859 9.06094 9.50859 9.54062C9.50859 10.1516 9.04922 10.5188 8.38359 10.5781Z" fill="white"></path></svg>Mua ngay </a></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row chi-tiet-sach-main mb-4">
+  <div class="col-lg-9">
+    <div class="author-list"><div class="author-list-wrapper d-flex"><div class="author-list-wrapper-item"><div class="author-list_sales"><span class="author-list_sales-txt">Được bán bởi:</span><span class="author-list_sales-des"><div class="des_logo"><img src="//images.trithuctrebooks.vn/Avatar/image-20260901050632809.svg" alt="logo"></div><div class="des_info"><h5 class="des_info-title">Công ty TNHH Sách và Truyền thông Việt Nam</h5><div class="des_info-des"><i class="fas fa-shield-check fa-sm" style="color:#27AE60"></i><span class="des_text">Nhà phát hành tin cậy</span></div></div></span></div></div></div></div>
+    <div class="contentBook mb-4"><ul class="nav nav-tabs"><li class="nav-item"><a class="nav-link active" href="javascript:void(0)">Giới thiệu</a></li><li class="nav-item"><a class="nav-link" href="javascript:void(0)">Nội dung</a></li></ul><div class="tab-content list_tabs"><div class="tab-pane active" id="review"></div></div></div>
+  </div>
+  <div class="col-lg-3"><div class="position-sticky" style="top:8px">
+    <div class="menu-topic w-100"><a class="menu-topic_title">Chủ đề tiêu biểu</a><ul class="menu-topic_list"><li class="menu-topic_list-item"><a class="item_links pl-1" href="/combo-uu-dai-c3" title="Combo Ưu đãi"><span class="item_links-icon"><svg width="18.71" height="17" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.9375 2.0625C17.0324 2.07496 14.8728 2.475 13.31 3.16637C12.1438 3.68199 11.6875 4.07215 11.6875 5.39387V19.25C13.4737 17.6387 15.0588 17.1875 21.3125 17.1875V2.0625H19.9375Z" fill="#91909A"></path><path d="M2.0625 2.0625C4.96762 2.07496 7.12723 2.475 8.69 3.16637C9.85617 3.68199 10.3125 4.07215 10.3125 5.39387V19.25C8.52629 17.6387 6.94117 17.1875 0.6875 17.1875V2.0625H2.0625Z" fill="#91909A"></path></svg></span><span class="item_links-category">Combo Ưu đãi</span></a></li><li class="menu-topic_list-item"><a class="item_links pl-1" href="/sach-moi-c2" title="Sách Mới"><span class="item_links-icon"><svg width="18.71" height="17" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.9375 2.0625C17.0324 2.07496 14.8728 2.475 13.31 3.16637C12.1438 3.68199 11.6875 4.07215 11.6875 5.39387V19.25C13.4737 17.6387 15.0588 17.1875 21.3125 17.1875V2.0625H19.9375Z" fill="#91909A"></path><path d="M2.0625 2.0625C4.96762 2.07496 7.12723 2.475 8.69 3.16637C9.85617 3.68199 10.3125 4.07215 10.3125 5.39387V19.25C8.52629 17.6387 6.94117 17.1875 0.6875 17.1875V2.0625H2.0625Z" fill="#91909A"></path></svg></span><span class="item_links-category">Sách Mới</span></a></li><li class="menu-topic_list-item"><a class="item_links pl-1" href="/ha-noi-pho-va-nguoi-c6" title="Hà Nội Phố và Người"><span class="item_links-icon"><svg width="18.71" height="17" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.9375 2.0625C17.0324 2.07496 14.8728 2.475 13.31 3.16637C12.1438 3.68199 11.6875 4.07215 11.6875 5.39387V19.25C13.4737 17.6387 15.0588 17.1875 21.3125 17.1875V2.0625H19.9375Z" fill="#91909A"></path><path d="M2.0625 2.0625C4.96762 2.07496 7.12723 2.475 8.69 3.16637C9.85617 3.68199 10.3125 4.07215 10.3125 5.39387V19.25C8.52629 17.6387 6.94117 17.1875 0.6875 17.1875V2.0625H2.0625Z" fill="#91909A"></path></svg></span><span class="item_links-category">Hà Nội Phố và Người</span></a></li><li class="menu-topic_list-item"><a class="item_links pl-1" href="/hieu-nganh-gioi-nghe-c5" title="Hiểu ngành giỏi nghề"><span class="item_links-icon"><svg width="18.71" height="17" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.9375 2.0625C17.0324 2.07496 14.8728 2.475 13.31 3.16637C12.1438 3.68199 11.6875 4.07215 11.6875 5.39387V19.25C13.4737 17.6387 15.0588 17.1875 21.3125 17.1875V2.0625H19.9375Z" fill="#91909A"></path><path d="M2.0625 2.0625C4.96762 2.07496 7.12723 2.475 8.69 3.16637C9.85617 3.68199 10.3125 4.07215 10.3125 5.39387V19.25C8.52629 17.6387 6.94117 17.1875 0.6875 17.1875V2.0625H2.0625Z" fill="#91909A"></path></svg></span><span class="item_links-category">Hiểu ngành giỏi nghề</span></a></li><li class="menu-topic_list-item"><a class="item_links pl-1" href="/sach-dich-vu-xuat-ban-c33" title="Sách Dịch vụ xuất bản"><span class="item_links-icon"><svg width="18.71" height="17" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.9375 2.0625C17.0324 2.07496 14.8728 2.475 13.31 3.16637C12.1438 3.68199 11.6875 4.07215 11.6875 5.39387V19.25C13.4737 17.6387 15.0588 17.1875 21.3125 17.1875V2.0625H19.9375Z" fill="#91909A"></path><path d="M2.0625 2.0625C4.96762 2.07496 7.12723 2.475 8.69 3.16637C9.85617 3.68199 10.3125 4.07215 10.3125 5.39387V19.25C8.52629 17.6387 6.94117 17.1875 0.6875 17.1875V2.0625H2.0625Z" fill="#91909A"></path></svg></span><span class="item_links-category">Sách Dịch vụ xuất bản</span></a></li><li class="menu-topic_list-item"><a class="item_links pl-1" href="/sach-tre-c4" title="Sách trẻ"><span class="item_links-icon"><svg width="18.71" height="17" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.9375 2.0625C17.0324 2.07496 14.8728 2.475 13.31 3.16637C12.1438 3.68199 11.6875 4.07215 11.6875 5.39387V19.25C13.4737 17.6387 15.0588 17.1875 21.3125 17.1875V2.0625H19.9375Z" fill="#91909A"></path><path d="M2.0625 2.0625C4.96762 2.07496 7.12723 2.475 8.69 3.16637C9.85617 3.68199 10.3125 4.07215 10.3125 5.39387V19.25C8.52629 17.6387 6.94117 17.1875 0.6875 17.1875V2.0625H2.0625Z" fill="#91909A"></path></svg></span><span class="item_links-category">Sách trẻ</span></a></li><li class="menu-topic_list-item"><a class="item_links pl-1" href="/van-su-tinh-hoa-c31" title="Văn sử tinh hoa"><span class="item_links-icon"><svg width="18.71" height="17" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.9375 2.0625C17.0324 2.07496 14.8728 2.475 13.31 3.16637C12.1438 3.68199 11.6875 4.07215 11.6875 5.39387V19.25C13.4737 17.6387 15.0588 17.1875 21.3125 17.1875V2.0625H19.9375Z" fill="#91909A"></path><path d="M2.0625 2.0625C4.96762 2.07496 7.12723 2.475 8.69 3.16637C9.85617 3.68199 10.3125 4.07215 10.3125 5.39387V19.25C8.52629 17.6387 6.94117 17.1875 0.6875 17.1875V2.0625H2.0625Z" fill="#91909A"></path></svg></span><span class="item_links-category">Văn sử tinh hoa</span></a></li></ul></div>
+    <div class="news"><a class="new-feed_heading">Tin nổi bật</a><ul class="news_list"><li class="news_list-item"><a class="item_link" href="/ra-mat-bo-sach-phan-thuan-an-voi-hue-khoang-100-bai-viet-ve-lich-su-van-hoa-va-co-tich-xu-hue-n270.html"><img src="//images.trithuctrebooks.vn/Thumbs/2026/10/22/image-20261022143318-f4c6914c.jpg" alt="Ra mắt bộ sách “Phan Thuận An với Huế”: khoảng 100 bài viết về Lịch sử; Văn hóa và Cổ tích xứ Huế"></a><a class="item_title" href="/ra-mat-bo-sach-phan-thuan-an-voi-hue-khoang-100-bai-viet-ve-lich-su-van-hoa-va-co-tich-xu-hue-n270.html"><p class="news_title">Ra mắt bộ sách “Phan Thuận An với Huế”: khoảng 100 bài viết về Lịch sử; Văn hóa và Cổ tích xứ Huế</p><p class="news_content"></p></a></li><li class="news_list-item"><a class="item_link" href="/toa-dam-gioi-thieu-sach-nguoi-thoi-bong-bong-lang-kashi-khi-cai-chet-duoc-nhin-nhu-mot-phan-cua-su-song-n269.html"><img src="//images.trithuctrebooks.vn/Thumbs/2026/10/22/image-20261022143315-ac02ddff.jpg" alt="Tọa đàm giới thiệu sách “Người thổi bong bóng làng Kashi”: Khi cái chết được nhìn như một phần của sự sống"></a><a class="item_title" href="/toa-dam-gioi-thieu-sach-nguoi-thoi-bong-bong-lang-kashi-khi-cai-chet-duoc-nhin-nhu-mot-phan-cua-su-song-n269.html"><p class="news_title">Tọa đàm giới thiệu sách “Người thổi bong bóng làng Kashi”: Khi cái chết được nhìn như một phần của sự sống</p><p class="news_content"></p></a></li><li class="news_list-item"><a class="item_link" href="/sach-linh-nam-chich-quai-dat-giai-b-giai-thuong-sach-quoc-gia-lan-thu-viii-n268.html"><img src="//images.trithuctrebooks.vn/Thumbs/2026/10/22/image-20261022143313-ba4e2395.jpg" alt="Sách &quot;Lĩnh Nam chích quái&quot; đạt giải B Giải thưởng Sách Quốc gia lần thứ VIII"></a><a class="item_title" href="/sach-linh-nam-chich-quai-dat-giai-b-giai-thuong-sach-quoc-gia-lan-thu-viii-n268.html"><p class="news_title">Sách &quot;Lĩnh Nam chích quái&quot; đạt giải B Giải thưởng Sách Quốc gia lần thứ VIII</p><p class="news_content"></p></a></li></ul><a class="new-feed_view" href="/tin-tuc">Xem toàn bộ </a></div>
+  </div></div>
+</div>
+</div>
+</section>
+
+<div class="section subscribe"><div class="container"><div class="row"><div class="col-md-6"></div><div class="col-md-6"><form class="d-flex align-items-center float-right" onsubmit="return false"><div class="input-group"><label class="lable-subscribe">Đăng ký nhận tin:</label><input name="Email" class="form-control ip-subscribe" placeholder="Nhập email của bạn"><div class="input-group-append"><button class="border-0" type="button"><img src="/assets/images/send.svg" alt=""></button></div></div></form></div></div></div></div>
+
+<section class="footer"><div class="container"><div class="row"><div class="col-12 col-lg-4 col-md-12"><div class="footer_content footer_info"><a class="footer_logo" href="/"><img class="w-100" src="//images.trithuctrebooks.vn/Avatar/image-20261003095930234.svg" alt=""></a><ul class="footer_content-list"><li class="content-list_item main"><h6>Trụ sở chính</h6></li><li class="content-list_item d-flex"><i class="fas fa-user mt-1"></i><span class="item-text">Công ty: Công ty TNHH Sách và Truyền thông Việt Nam</span></li><li class="content-list_item d-flex"><i class="fas fa-map-marker-alt mt-1"></i><span class="item-text">Trụ sở: 126A ngõ 323 đường Xuân Đỉnh, Xuân Đỉnh, Hà Nội</span></li><li class="content-list_item d-flex"><i class="fas fa-mobile-alt mt-1"></i><span class="item-text">Điện thoại: 097 825 2923</span></li><li class="content-list_item d-flex"><i class="fas fa-envelope mt-1"></i><span class="item-text">Email: trithuctrebooks@gmail.com</span></li><li class="content-list_item d-flex"><i class="fas fa-tag mt-1"></i><span class="item-text">Mã số thuế: 0106048594</span></li><li class="content-list_item branch"><h6>Chi nhánh</h6></li><li class="content-list_item d-flex"><i class="fas fa-map-marker-alt mt-1"></i><span class="item-text">Thời gian làm việc: Thứ 2 - Sáng Thứ 7: 8:30 - 17:30</span></li></ul></div></div><div class="col-12 col-lg-8 col-md-12"><div class="row"><div class="col-12 col-lg-4 col-md-4"><div class="footer_content"><a class="content-title" href="/">Về chúng tôi</a><ul class="footer_content-list list-sty"><li class="content-list_item"><a href="/lien-he-n222.html" title="Liên hệ"> Liên hệ</a></li><li class="content-list_item"><a href="/ve-chung-toi-n219.html" title="Giới thiệu"> Giới thiệu</a></li></ul></div></div><div class="col-12 col-lg-4 col-md-4"><div class="footer_content"><a class="content-title" href="/">Hướng dẫn bạn đọc</a><ul class="footer_content-list list-sty"><li class="content-list_item"><a href="/huong-dan-mua-sach-thanh-toan-tu-dong-n280.html" title="Hướng dẫn mua sách, đặt đơn"> Hướng dẫn mua sách, đặt đơn</a></li><li class="content-list_item"><a href="/huong-dan-su-dung-website-tri-thuc-tre-books-n278.html" title="Hướng dẫn truy cập website"> Hướng dẫn truy cập website</a></li><li class="content-list_item"><a href="/huong-dan-trai-nghiem-doc-ebook-va-nghe-audiobooks-n279.html" title="Hướng dẫn đọc, nghe sách điện tử"> Hướng dẫn đọc, nghe sách điện tử</a></li></ul></div></div><div class="col-12 col-lg-4 col-md-4"><div class="footer_content"><a class="content-title" href="/">Chính sách - Điều khoản</a><ul class="footer_content-list list-sty"><li class="content-list_item"><a href="/chinh-sach-mua-hang-n291.html" title="Chính sách mua hàng"> Chính sách mua hàng</a></li><li class="content-list_item"><a href="/phuong-thuc-van-chuyen-n289.html" title="Phương thức vận chuyển"> Phương thức vận chuyển</a></li><li class="content-list_item"><a href="/chinh-sach-doi-tra-n288.html" title="Chính sách đổi trả"> Chính sách đổi trả</a></li><li class="content-list_item"><a href="/chinh-sach-bao-mat-n287.html" title="Chính sách bảo mật"> Chính sách bảo mật</a></li><li class="content-list_item"><a href="/dieu-khoan-su-dung-n290.html" title="Điều khoản sử dụng"> Điều khoản sử dụng</a></li></ul></div></div><div class="col-12 col-lg-4 col-md-4"><div class="content-title">Phương thức thanh toán</div><ul class="footer_logo-list"><li><img src="/assets/images/icon-momo.svg" alt=""></li><li><img src="/assets/images/icon-zalopay.svg" alt=""></li><li><img src="/assets/images/icon-vnpay.svg" alt=""></li><li><img src="/assets/images/icon-viettelpay.svg" alt=""></li></ul></div></div><div class="footer_tablet"><div class="tablet-follow"><p>Theo dõi chúng tôi trên:</p><ul><li><a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/shop.trithuctrebooks"><i class="fab fa-facebook-f"></i></a></li><li><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/trithuctre_books"><i class="fab fa-instagram"></i></a></li><li><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@TriThucTreBooks"><i class="fab fa-youtube"></i></a></li></ul></div><a class="footer-bct" target="_blank" rel="noopener noreferrer" href="http://online.gov.vn"><img src="/assets/images/footer_bct.png" alt=""></a><ul class="footer_logo-list"><li><a href="https://shopee.vn/trithuctrebooks" target="_blank" rel="noopener noreferrer"><img src="/assets/images/shoppe.svg" alt=""></a></li><li><a href="https://www.lazada.vn/nha-sach-tri-thuc-tre-books" target="_blank" rel="noopener noreferrer"><img src="/assets/images/lazada.svg" alt=""></a></li><li><a href="https://tiki.vn/cua-hang/tri-thuc-tre-books" target="_blank" rel="noopener noreferrer"><img src="/assets/images/tiki.svg" alt=""></a></li><li><a href="https://www.tiktok.com/@trithuctrebooksvn" target="_blank" rel="noopener noreferrer"><img src="/assets/images/tiktok.svg" alt=""></a></li></ul></div></div></div></div></section>
+<section class="footer-copyright"><span style="text-align:center">© Bản quyền thuộc về Công ty Cổ Phần Công Nghệ VHMT Việt Nam - Copyright © 2020</span></section>
+</div>
+<ul class="contact"><li class="contact-item"><a href="https://www.facebook.com/shop.trithuctrebooks" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-square fa-lg"></i></a><span class="tooltiptext">Theo dõi chúng tôi trên facebook.</span></li><li class="contact-item"><a href="https://zalo.me/0978252923" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-messenger fa-lg"></i></a><span class="tooltiptext">Liên hệ để được hỗ trợ</span></li></ul>
+<div class="pv-lightbox" id="pv-lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh lớn">
+  <button type="button" class="pv-lb-close" aria-label="Đóng">&#10005;</button>
+  <button type="button" class="pv-lb-prev" aria-label="Ảnh trước">&#8249;</button>
+  <img alt="">
+  <button type="button" class="pv-lb-next" aria-label="Ảnh sau">&#8250;</button>
+  <div class="pv-lb-count"></div>
+</div>
+<script>
+/* Chỉ dùng cho bản xem trước: carousel ảnh, ảnh nhỏ bên trái và phóng to ảnh */
+(function () {
+  var root = document.getElementById('BookDetailSection-carousel');
+  var stage = root.querySelector('.owl-stage');
+  var items = [].slice.call(stage.querySelectorAll('.owl-item'));
+  var thumbs = [].slice.call(document.querySelectorAll('.BookDetailSection-preview-list-item'));
+  var prev = root.querySelector('.owl-prev'), next = root.querySelector('.owl-next');
+  var lb = document.getElementById('pv-lightbox'), lbImg = lb.querySelector('img');
+  var lbPrev = lb.querySelector('.pv-lb-prev'), lbNext = lb.querySelector('.pv-lb-next'), lbCount = lb.querySelector('.pv-lb-count');
+  var n = items.length, i = 0;
+
+  function show(k) {
+    i = Math.max(0, Math.min(n - 1, k));
+    stage.style.transform = 'translateX(' + (-100 * i) + '%)';
+    items.forEach(function (it, j) { it.classList.toggle('active', j === i); });
+    thumbs.forEach(function (t, j) { t.classList.toggle('active', j === i); });
+    prev.classList.toggle('disabled', i === 0);
+    next.classList.toggle('disabled', i === n - 1);
+    if (lb.classList.contains('open')) fillLightbox();
+  }
+  function fillLightbox() {
+    var img = items[i].querySelector('img');
+    lbImg.src = img.src; lbImg.alt = img.alt;
+    lbCount.textContent = (i + 1) + ' / ' + n;
+    lbPrev.disabled = i === 0; lbNext.disabled = i === n - 1;
+  }
+  function openLb() { lb.classList.add('open'); fillLightbox(); document.body.style.overflow = 'hidden'; }
+  function closeLb() { lb.classList.remove('open'); document.body.style.overflow = ''; }
+
+  prev.addEventListener('click', function () { show(i - 1); });
+  next.addEventListener('click', function () { show(i + 1); });
+  thumbs.forEach(function (t, j) { t.addEventListener('click', function () { show(j); }); });
+  var up = document.querySelector('.BookDetailSection-preview-list-arrow.prev');
+  var down = document.querySelector('.BookDetailSection-preview-list-arrow.next');
+  if (up) up.addEventListener('click', function () { show(i - 1); });
+  if (down) down.addEventListener('click', function () { show(i + 1); });
+  items.forEach(function (it) { it.addEventListener('click', openLb); });
+
+  lb.querySelector('.pv-lb-close').addEventListener('click', closeLb);
+  lbPrev.addEventListener('click', function (ev) { ev.stopPropagation(); show(i - 1); });
+  lbNext.addEventListener('click', function (ev) { ev.stopPropagation(); show(i + 1); });
+  lb.addEventListener('click', function (ev) { if (ev.target === lb) closeLb(); });
+  document.addEventListener('keydown', function (ev) {
+    if (!lb.classList.contains('open')) return;
+    if (ev.key === 'Escape') closeLb();
+    if (ev.key === 'ArrowLeft') show(i - 1);
+    if (ev.key === 'ArrowRight') show(i + 1);
+  });
+  show(0);
+
+  /* Danh sách combo từ 4 cuốn: ẩn dòng gợi ý khi đã cuộn tới cuối (giống code thật) */
+  var cList = document.querySelector('.ttb-combo--scroll .ttb-combo__list');
+  var cHint = document.querySelector('.ttb-combo--scroll .ttb-combo__hint');
+  if (cList && cHint) cList.addEventListener('scroll', function () {
+    cHint.style.visibility = (cList.scrollTop + cList.clientHeight >= cList.scrollHeight - 4) ? 'hidden' : 'visible';
+  });
+
+  /* Menu điện thoại: nút ☰ mở danh mục, bấm nền tối để đóng, mũi tên mở danh mục con */
+  var mList = document.querySelector('.menu_list-mobile');
+  document.querySelector('.section_header-mobile .header_button.menu').addEventListener('click', function () {
+    mList.classList.add('active'); document.body.classList.add('modal-open');
+  });
+  mList.querySelector('.menu_list_overlay').addEventListener('click', function () {
+    mList.classList.remove('active'); document.body.classList.remove('modal-open');
+  });
+  [].forEach.call(mList.querySelectorAll('.category_arrow'), function (ar) {
+    ar.style.cursor = 'pointer';
+    ar.addEventListener('click', function () {
+      var li = ar.closest('li'), sub = li.querySelector('.popover_submenu');
+      var open = !li.classList.contains('active');
+      li.classList.toggle('active', open); sub.style.display = open ? 'block' : 'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>
